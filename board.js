@@ -4,9 +4,9 @@ const calcCentre = ({ x, y, width, height }) => {
     return { x: x + width / 2, y: y + height / 2 };
 };
 
-const findClickedCellIndex = (point, cellLocations) => {
-    for (let i = 0; i < cellLocations.length; i++)
-        if (r.CheckCollisionPointRec(point, cellLocations[i])) {
+const findClickedCellIndex = (point, cellDimensions) => {
+    for (let i = 0; i < cellDimensions.length; i++)
+        if (r.CheckCollisionPointRec(point, cellDimensions[i])) {
             return i;
         }
     return null;
@@ -25,9 +25,25 @@ const createBoardLines = function (x, y, length) {
     return lines;
 };
 
+const createCellDimensions = (x, y, length) => {
+    const cellDimensions = [];
+    for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+            const cell = {
+                x: x + col * length,
+                y: y + row * length,
+                width: length,
+                height: length,
+            };
+            cellDimensions.push(cell);
+        }
+    }
+    return cellDimensions;
+};
+
 const createBoard = (x, y, length) => {
-    let cellStates = [null, null, null, null, null, null, null, null, null];
-    const cellLocations = [];
+    const cellStates = [null, null, null, null, null, null, null, null, null];
+    const cellDimensions = createCellDimensions(x, y, length);
     const boardLines = createBoardLines(x, y, length);
     for (let row = 0; row < 3; row++) {
         for (let col = 0; col < 3; col++) {
@@ -37,10 +53,10 @@ const createBoard = (x, y, length) => {
                 width: length,
                 height: length,
             };
-            cellLocations.push(cell);
+            cellDimensions.push(cell);
         }
     }
-    const cellCenters = cellLocations.map((cell) => calcCentre(cell));
+    const cellCenters = cellDimensions.map((cell) => calcCentre(cell));
 
     return {
         draw: function () {
@@ -51,15 +67,17 @@ const createBoard = (x, y, length) => {
         update: function (player, { isGameOver }) {
             if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT) && !isGameOver) {
                 const point = r.GetMousePosition();
-                const index = findClickedCellIndex(point, cellLocations);
+                const index = findClickedCellIndex(point, cellDimensions);
                 if (index !== null && cellStates[index] === null) {
                     cellStates[index] = player.state();
-                    player.swap();
+                    player.update();
                 }
             }
         },
         reset: function () {
-            cellStates = [null, null, null, null, null, null, null, null, null];
+            for (let index = 0; index < cellStates.length; index++) {
+                cellStates[index] = null;
+            }
         },
         getCenters: function () {
             return cellCenters;

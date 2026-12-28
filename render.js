@@ -1,6 +1,6 @@
 const r = require("raylib");
 const { createBoard } = require("./board");
-const { checkWinner, game } = require("./game");
+const { createGame } = require("./game");
 const { createPlayers } = require("./player");
 
 const running = function () {
@@ -14,6 +14,7 @@ const setup = function () {
 
     const board = createBoard(100, 220, 100);
     const players = createPlayers();
+    const game = createGame();
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(WIDTH, HEIGHT, "TIC TAC TOE");
@@ -26,39 +27,32 @@ const setup = function () {
     };
 };
 
-const checkDraw = (states) => {
+const isDraw = (states) => {
     return states.every((state) => state);
 };
 
 const update = function ({ board, players, game }) {
-    const result = checkWinner(board.getStates());
-    game.winner = result.winner;
-    game.winnigCells = result.winnigCells;
-
-    board.update(players, game);
+    const result = game.checkWinner(board.getStates());
 
     if (r.IsKeyPressed(r.KEY_R)) {
         board.reset();
         players.reset();
-        game.winner = null;
-        game.winnigCells = null;
+        game.reset();
     }
+
+    if (game.isOver()) return;
+
+    board.update(players, game);
 };
 
-const draw = function ({ board, players, gameState }) {
+const draw = function ({ board, players, game }) {
     r.BeginDrawing();
     r.ClearBackground(r.WHITE);
 
     board.draw();
-    players.draw(board.getCenters(), board.getStates());
-    players.drawTurns(gameState);
-    players.drawHighlights(gameState);
-    // b.drawXO(world.board, world.cells, s.gameState.isGameOver);
-    // b.drawCells(world.cells, r.BLACK, s.gameState.isGameOver)
-    // b.drawXWinner(s.gameState.XWon);
-    // b.drawOWinner(s.gameState.OWon);
-    // b.drawDrawState(s.gameState.draw);
-    // b.drawPlayersTurn(world.players, s.gameState.isGameOver);
+    players.draw(board.getCenters(), board.getStates(), game.isOver());
+    players.drawTurns(game.isOver());
+    players.drawHighlights(game.isOver());
 
     r.EndDrawing();
 };

@@ -10,13 +10,13 @@ const createHighlightRec = (centre, length) => {
     };
 };
 
-const drawO = (centre) => {
-    r.DrawRing(centre, 25, 35, 0, 360, 100, r.BLACK);
+const drawO = (centre, thickness) => {
+    const radius = 35;
+    r.DrawRing(centre, radius - thickness, radius, 0, 360, 100, r.BLACK);
 };
 
-const drawX = ({ x, y }) => {
+const drawX = ({ x, y }, thickness) => {
     const size = 30;
-    const thickness = 10;
     r.DrawLineEx(
         { x: x - size, y: y - size },
         { x: x + size, y: y + size },
@@ -36,8 +36,9 @@ const createPlayers = () => {
     let player = "X";
     const XPos = { x: 200, y: 100 };
     const OPos = { x: 300, y: 100 };
+    const thickness = 10;
     return {
-        swap: function () {
+        update: function () {
             player = player === "X" ? "O" : "X";
         },
         state: function () {
@@ -45,22 +46,20 @@ const createPlayers = () => {
         },
         draw: function (centers, cellstates) {
             for (let index = 0; index < cellstates.length; index++) {
-                // const drawMove = cellstates[index] === "X" ? drawX : drawO;
-                // drawMove(centers[index]);
-                if (cellstates[index] === "X") drawX(centers[index]);
-                if (cellstates[index] === "O") drawO(centers[index]);
+                if (cellstates[index] === "X") drawX(centers[index], thickness);
+                if (cellstates[index] === "O") drawO(centers[index], thickness);
             }
         },
         reset: function () {
             player = "X";
         },
-        drawTurns: function ({ isGameOver }) {
+        drawTurns: function (isGameOver) {
             if (!isGameOver) {
-                drawX(XPos);
-                drawO(OPos);
+                drawX(XPos, thickness);
+                drawO(OPos, thickness);
             }
         },
-        drawHighlights: function ({ isGameOver }) {
+        drawHighlights: function (isGameOver) {
             if (!isGameOver) {
                 const pos = player === "X" ? XPos : OPos;
                 const rec = createHighlightRec(pos, 80);
