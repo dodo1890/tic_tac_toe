@@ -32,7 +32,7 @@ const isDraw = (states) => {
 };
 
 const update = function ({ board, players, game }) {
-    const result = game.checkWinner(board.getStates());
+    // const result = game.checkWinner(board.getStates());
 
     if (r.IsKeyPressed(r.KEY_R)) {
         board.reset();

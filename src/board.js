@@ -69,8 +69,8 @@ const createBoard = (x, y, length) => {
                 const point = r.GetMousePosition();
                 const index = findClickedCellIndex(point, cellDimensions);
                 if (index !== null && cellStates[index] === null) {
-                    cellStates[index] = player.state();
-                    player.update();
+                    cellStates[index] = player.currentSymbol();
+                    player.switchTurn();
                 }
             }
         },
@@ -88,54 +88,6 @@ const createBoard = (x, y, length) => {
     };
 };
 
-// const findClickedCellIndex = (point, cells) => {
-//     for (let i = 0; i < cells.length; i++)
-//         if (r.CheckCollisionPointRec(point, cells[i])) {
-//             return i;
-//         }
-//     return null;
-// };
-
-const drawXO = (board, cells, isGameOver) => {
-    if (!isGameOver) {
-        for (let i = 0; i < board.length; i++) {
-            const { x, y } = cells[i];
-            if (board[i] !== null) {
-                r.DrawText(board[i], x + 24, y + 14, 80, r.BLACK);
-            }
-        }
-    }
-};
-
-const drawXWinner = (isXWon) => {
-    if (isXWon) {
-        r.DrawText("X WON", 10, 80, 250, r.GREEN);
-    }
-};
-
-const drawOWinner = (isOWon) => {
-    if (isOWon) {
-        r.DrawText("O WON", 10, 80, 250, r.GREEN);
-    }
-};
-
-const drawDrawState = (isDraw) => {
-    if (isDraw) {
-        r.DrawText("DRAW", 50, 80, 250, r.GREEN);
-    }
-};
-
-const drawPlayerTurn = (player, isGameOver) => {
-    if (!isGameOver) {
-        r.DrawText(`Player ${player}'s turn`, 10, 10, 30, r.BLACK);
-    }
-};
-
 module.exports = {
     createBoard,
-    drawXO,
-    drawXWinner,
-    drawOWinner,
-    drawDrawState,
-    drawPlayerTurn,
 };

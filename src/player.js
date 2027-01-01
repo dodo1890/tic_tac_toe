@@ -38,10 +38,10 @@ const createPlayers = () => {
     const OPos = { x: 300, y: 100 };
     const thickness = 10;
     return {
-        update: function () {
+        switchTurn: function () {
             player = player === "X" ? "O" : "X";
         },
-        state: function () {
+        currentSymbol: function () {
             return player;
         },
         draw: function (centers, cellstates) {

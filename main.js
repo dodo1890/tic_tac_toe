@@ -1,4 +1,4 @@
-const game = require("./render");
+const game = require("./src/render");
 
 const loop = function (world) {
     while (game.running()) {
